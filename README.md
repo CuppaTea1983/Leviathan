@@ -4,7 +4,7 @@
 
 ---
 
-***.Shn5/DiT on Leviathan Benchmarks***: https://github.com/CuppaTea1983/Sovereign
+***.Shn5/DiT on Leviathan Benchmarks***: https://github.com/CuppaTea1983/Sovereign/tree/main/measured
 
 ---
 
