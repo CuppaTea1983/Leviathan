@@ -1,10 +1,10 @@
 <img src="https://archive.org/download/leviathan-logo-github/leviathan%20logo%20github.jpg" width="1200" />
 
-<p align="center"><a href="#requirements"><img src="screenshots/badge-windows.svg" height="28" alt="Runs on Windows" /></a> <a href="#requirements"><img src="screenshots/badge-nvidia.svg" height="28" alt="NVIDIA graphics cards: GTX 16 / RTX 20 or newer, on CUDA" /></a> <a href="#requirements"><img src="screenshots/vulkan-logo.png" height="28" alt="Vulkan: AMD and Intel graphics cards" /></a><br /><sub>New in 2.0.0: Full Support for IGPU + AMD and Intel graphics cards, through Vulkan</sub></p>
+<p align="center"><a href="#requirements"><img src="screenshots/badge-windows.svg" height="28" alt="Runs on Windows" /></a> <a href="#requirements"><img src="screenshots/badge-nvidia.svg" height="28" alt="NVIDIA graphics cards: GTX 16 / RTX 20 or newer, on CUDA" /></a> <a href="#requirements"><img src="screenshots/vulkan-logo.png" height="28" alt="Vulkan: AMD and Intel graphics cards" /></a><br /><sub>New in 3.0.0: Grid memory, What Moved, Show thinking and Qwen3.5 · since 2.0.0: Full Support for IGPU + AMD and Intel graphics cards, through Vulkan</sub></p>
 
 ---
 
-***.Shn5/DiT on Leviathan Benchmarks***: https://github.com/CuppaTea1983/Sovereign/tree/main/measured
+***.Shn5/DiT on Leviathan Benchmarks***: https://github.com/CuppaTea1983/Sovereign
 
 ---
 
@@ -15,7 +15,7 @@ Leviathan loads a language model straight into your GPU's memory and talks to it
 
 *(You can also connect hosted models such as Grok alongside your local ones. Those, by their nature, send your messages to their provider. Everything that runs on your own GPU stays on your machine.)*
 
-What makes it different from the other ways of running a model locally is what happens *around* the model: Leviathan gives it a memory that survives closing the app, a way to be taught things without retraining, and a way for your other programs — a game engine, a script, a tool you wrote — to use the model Leviathan runs.
+What makes it different from the other ways of running a model locally is what happens *around* the model: Leviathan gives it a memory that survives closing the app, a way to be taught things without retraining, and a way for your other programs — a game engine, a script, a tool you wrote — to use the model Leviathan runs. Since 3.0.0 that memory reaches back weeks, opened by address and by meaning ([grid memory](#grid-memory)), and any model — even a small text-only one — can be told what moved in a video or in front of your camera ([What Moved](#what-moved)).
 
 **Coming in a later release: video.** A video engine built the same way already runs, in our research build, a 22-billion-parameter diffusion model that makes picture and sound from a prompt. It isn't in this release; it will be added to Leviathan later. Its measurements so far are on the [benchmarks page](https://github.com/CuppaTea1983/Sovereign).
 
@@ -44,7 +44,7 @@ Every picture on this page is the real app, driven by a real model on one RTX 40
 - 🔷 [The tabs](#the-tabs)
 - 🔷 [Chat](#chat) · 🔷 [Models](#models) · 🔷 [Studio](#studio) · 🔷 [Cores](#cores) · 🔷 [Memory Vault](#memory-vault) · 🔷 [Traits](#traits) · 🔷 [Inline Studio](#inline-studio) · 🔷 [Graph](#graph) · 🔷 [Planner](#planner) · 🔷 [Fabricator](#fabricator) · 🔷 [Settings](#settings)
 - 🔷 [The systems](#the-systems)
-- 🔶 [Persistent memory](#persistent-memory) · 🔶 [Knowledge routing](#knowledge-routing) · 🔶 [Reasoning layer](#reasoning-layer) · 🔶  [Forensic Grid](#forensic-grid) · 🔶 [Surface Sight](#surface-sight) · 🔶 [Recycling cloud answers](#recycling-cloud-answers) · 🔶 [Episodic memory](#episodic-memory) · 🔶 [Second-opinion fact-check](#second-opinion-fact-check) · 🔶 [Any model, described by itself](#any-model-described-by-itself) · 🔶 [Faster replies](#faster-replies) · 🔶 [Models bigger than your graphics card](#expert-streaming)
+- 🔶 [Persistent memory](#persistent-memory) · 🔶 [Grid memory](#grid-memory) · 🔶 [Knowledge routing](#knowledge-routing) · 🔶 [Reasoning layer](#reasoning-layer) · 🔶 [Show thinking](#show-thinking) · 🔶  [Forensic Grid](#forensic-grid) · 🔶 [Surface Sight](#surface-sight) · 🔶 [What Moved](#what-moved) · 🔶 [Recycling cloud answers](#recycling-cloud-answers) · 🔶 [Episodic memory](#episodic-memory) · 🔶 [Second-opinion fact-check](#second-opinion-fact-check) · 🔶 [Any model, described by itself](#any-model-described-by-itself) · 🔶 [Faster replies](#faster-replies) · 🔶 [Models bigger than your graphics card](#expert-streaming)
 - 🔴 [The security membrane](#the-security-membrane)
 - 🟣 [What ANI is — and why it matters](#what-ani-is-and-why-it-matters) — **the thesis, in plain words**
 - 🔷 [Using Leviathan from other programs](#using-leviathan-from-other-programs)
@@ -162,7 +162,7 @@ A `.mem` is that conversation, kept. When you load the model again, it reads bac
 
 **Text, never tokens.** Earlier versions kept a model's *internal working state* on disk instead (a `.fqm`: the numbers a model computes from your words, not the words). We measured what that cost on a 7B model: it held 2.5 GB of graphics memory, grew to 211 MB where the same conversation as text takes 39 KB, and its compressed older part gave back a fact one time in ten — no better than no memory at all. So memory is text now: it takes no graphics memory between turns, stays small on disk, and every word in it is readable — by you, in **Studio → Inspect memory**. Told ten facts in ten turns and asked after a restart, a 7B gave all ten back. Text has a cost too, paid in time: a full read-back (1,900 tokens on an 8K context) adds about 1.4 seconds before a 7B's reply starts on an RTX 4080, and the reply writes about a tenth slower (13.4 → 14.8 ms a token) — what any long prompt costs in Leviathan today. A short conversation costs next to nothing.
 
-**How much it reads back.** Before each reply the model is handed its newest turns, in the order they happened, up to a quarter of its context length (**Settings → Context length** sets that). Everything older stays in the memory, on disk and searchable. Picking an older thread back up by its subject is [episodic memory](#episodic-memory)'s job.
+**How much it reads back.** Before each reply the model is handed its newest turns, in the order they happened, up to a quarter of its context length (**Settings → Context length** sets that). Everything older stays in the memory, on disk and searchable. Since 3.0.0, [grid memory](#grid-memory) opens the older exchanges each message matches, by their words or their meaning, and keeps a small meaning index inside the `.mem` to do it; picking an older thread back up by its subject is also [episodic memory](#episodic-memory)'s job.
 
 **The save can't tear.** Each exchange is written as one transaction: a crash or a power cut mid-write leaves the memory as it was, never half-written.
 
@@ -200,9 +200,9 @@ Where you actually talk to the model.
 
 Type and press **Enter** (**Shift+Enter** for a new line). While a local model is writing, the send button turns into a **■** — press it, or **Esc**, and the reply stops where it is: what it wrote so far is kept, shown and remembered, and the chat carries on. A stop pressed while the model is still reading a long prompt counts too; the reply then ends before its first word. A message you send while a reply is being written waits in the box and goes the moment that reply ends.
 
-Down by the input box sits a compact **🧠 depth selector** — **Off · Auto · Light · Medium · Heavy · Max**. This is where you set how hard the model is made to think before it answers, and it lives with the chat, not buried in Settings, so you can change it question by question. What each depth actually does is under [Reasoning layer].
+Down by the input box sits a compact **🧠 depth selector** — **Off · Auto · Light · Medium · Heavy · Max**. This is where you set how hard the model is made to think before it answers, and it lives with the chat, not buried in Settings, so you can change it question by question. What each depth actually does is under [Reasoning layer]. Beside it, **Show thinking** (new in 3.0.0, off by default) lets the model think before it answers and shows that thinking above its reply, collapsed, never saved: see [Show thinking](#show-thinking).
 
-The chat is the main event. Beside it sits a slim companion panel — the models currently in the conversation, the **🔀 Route** log showing where each question went, and the **🔬 Forensic Grid** / **🔎 Surface Sight** controls for showing the model an image — but it is there to *inform*, never to *arrange*. Nothing in it needs setting before you begin: type, press Start, and go.
+The chat is the main event. Beside it sits a slim companion panel — the models currently in the conversation, the **🔀 Route** log showing where each question went, the **🔬 Forensic Grid** / **🔎 Surface Sight** controls for showing the model an image, and **🎬 What Moved** for a video or your camera — but it is there to *inform*, never to *arrange*. Nothing in it needs setting before you begin: type, press Start, and go.
 
 **More than one model.** If you have several models connected, they take turns over a set number of rounds — you set that in [Models]. Useful when you want a second opinion in the same conversation rather than in two separate windows.
 
@@ -224,6 +224,8 @@ Where models are connected, configured and saved.
 Ollama and API models exist so Leviathan is still useful without a supported graphics card, and so you can compare a local model against a hosted one in the same conversation. They do not get the GPU-native features.
 
 **Every model wears its family's icon** — Llama, Qwen, DeepSeek, Mistral, Gemma, Grok, Claude, OpenAI — beside its name wherever it shows: the chat, Models, Inline Studio, the Graph and the Planner. A local model is known by its file and its architecture, so a fine-tune under a name of your own still shows the family it came from; a family with no icon shows none rather than a wrong one. The icons are plain image files in the **Leviathan icons** folder: drop in another with the family's name in its file name and it is used.
+
+**New in 3.0.0: Qwen3.5.** Dense Qwen3.5 models, which mix attention layers with recurrent "gated delta net" layers, load from any llama.cpp GGUF, including the newer files that store some of their weights fused. On Qwen3.5 0.8B their answers match llama.cpp's: the same five most likely tokens at every step checked, over four prompts up to 789 tokens long. Their recurrent layers run on the CPU for now, so they write slower than their size suggests (about 43 tokens a second on the 0.8B). Qwen3.5's mixture-of-experts models are refused until they've been checked.
 
 > **Hosted models are not local.** Anything you send to Grok or a remote API model goes to that provider, under their terms and their pricing. Leviathan's "nothing leaves your machine" applies to models running on your own GPU.
 
@@ -554,7 +556,7 @@ Here is everything you will find, top to bottom:
   - Whichever source answers, the result is membrane-gated, grounded (ANI only states what the source said), and kept local for next time.
 - **🗂 Defragment** — ANI's housekeeping, and worth understanding. Absorbed knowledge lands first in a staging pen, kept *out* of answers until it is sorted; **Defragment now** re-classifies each waiting item on your GPU into the subject bank it truly belongs to (or *conversations* for pure chatter). Run it when the waiting count grows — it is how ANI stays tidy and sharp as the vault fills, and how nothing un-sorted ever leaks into a knowledge answer. The librarian sorts the shelves after hours. (Absorbing *into* ANI now lives in **Studio → Absorb → ANI**, and takes code and datasets only — never loose documents.)
 
-**🔹 Episodic memory** — your conversations, remembered *per model*. Each model recalls its own past turns across sessions, and the tag-chain links them so *"remember Pepper the dog"* pulls the whole thread back. A model's episodic memory is its own — it never bleeds into another model, and it never folds into ANI's shared banks. On by default; **🗑 Forget conversations** wipes it. [Below].
+**🔹 Episodic memory** — your conversations, remembered *per model*. Each model recalls its own past turns across sessions, and the tag-chain links them so *"remember Pepper the dog"* pulls the whole thread back. A model's episodic memory is its own — it never bleeds into another model, and it never folds into ANI's shared banks. On by default; **🗑 Forget conversations** wipes it. [Below]. Under it (new in 3.0.0), **Grid memory** — on by default — opens the older exchanges each message matches, by address, **…and a map of everything older beside them** (experimental, off) adds an overview of the whole memory, and **Fit more of the conversation** (experimental, off) packs the older half of the read-back to the words that carry the most: see [Grid memory](#grid-memory).
 
 **🔹 Leviathan Fact‑Check** — after a factual answer, re-asks the model the same thing a few times and flags it if the retellings disagree. Off by default (it costs a few extra local runs). [Below].
 
@@ -602,7 +604,7 @@ The tabs above are the surfaces — what you open, click and type into. These ar
 
 - You do not re-introduce yourself.
 - What you said recently is there when you come back: the model reads back its newest turns before every reply, up to a quarter of its context length.
-- Older turns aren't lost. They stay in the memory, on disk, and [episodic memory](#episodic-memory) brings one back when your question's words match it.
+- Older turns aren't lost. They stay in the memory, on disk: [grid memory](#grid-memory) opens the ones each message matches, by their words or their meaning, and [episodic memory](#episodic-memory) links a thread back up.
 - It is your conversation, word for word: readable, searchable, and yours to delete or export in **Studio → Inspect memory**.
 - It costs a share of the context window — a quarter at most — and some time: with a full read-back a reply starts about 1.4 seconds later and writes about a tenth slower (a 7B on an RTX 4080). Nothing stays in graphics memory between turns.
 - What it keeps is the *substance of the exchange* — your messages and its answers. The invisible scaffolding Leviathan wraps around each turn (the reasoning nudges, the safety checks, the context it assembles for that one reply) steers the answer and is then left out of the memory. A reply that came out garbled isn't kept at all.
@@ -616,6 +618,31 @@ The tabs above are the surfaces — what you open, click and type into. These ar
 **Each tab keeps its own headspace.** The model reads back its memory of you in [Chat]; [Inline Studio], the [Graph] and the [Planner] each keep their own working memory for the job in hand. Set a model coding a clock in Inline Studio, then switch to Chat and ask it for a story, and it starts the story fresh rather than dragging the coding task across — while still remembering your chats.
 
 **Checking it works.** [🧿 Cores] shows every model's memory: how many turns, when it was last used, how much it reads back. **Memory Vault** counts every model's lines, and **Studio → Inspect memory** shows every one.
+
+---
+
+<a name="grid-memory"></a>
+### 🔶 Grid memory
+
+*Weeks of conversation, opened by address. New in 3.0.0.*
+
+**The problem.** A model reads back its newest turns, up to a quarter of its context. Anything said before that is on disk but out of sight: ask about it, and the model answers from nothing — and a small model will often invent something rather than say it doesn't know.
+
+**What Leviathan does instead.** It lays a grid over the whole memory: every exchange gets an address (E1, E2, …), with blocks of eight above them and spans of eight blocks above those. With each message you send, the older exchanges that answer it are opened — word for word, under their addresses — and set beside the newest turns. Nothing is summarised or rewritten: the model reads what was actually said, and where it sits in your history.
+
+**By words, and by meaning.** Each exchange also gets a meaning vector from ANI's embedder, kept inside that model's own `.mem` and deleted with the turns it came from — never in ANI's shared banks. A message opens the one exchange closest to it in meaning, plus any that share its rarest words, so a question asked in other words still finds its answer: "what's the name of the dog my sibling just got?" finds "my sister's new puppy is a beagle called Biscuit". The vectors are made in the background after each reply, so no reply waits for them.
+
+**Measured** (Qwen 2.5 Coder 7B; a conversation of 240 exchanges over two months, with 12 facts each said once, long before the newest turns):
+
+- **Without it:** 0 of 12 recalled, and the model invented answers ("a cottage at Lake Tahoe", "the right knee"). **With it:** 12 of 12, for about 75 tokens of prompt, and "I don't remember" for 4 of 4 things never said.
+- **Asked in other words,** with two near misses beside every fact and the questions written before the test: 7 of 9 answered through the app's chat (by words alone: 0 of 9), with no invented memories.
+- **Why only the closest by meaning:** opening the three closest brought in other subjects of the same kind — other prices beside "how much did the hanging baskets cost?" — and the model made a price up from them.
+
+**What it is, and what it isn't.** It finds what was said; it doesn't summarise or guess. When a near miss sits closer in meaning than the fact ("I just finished reading Dune" for "what novel am I reading?"), only the near miss opens. It works in a chat with one model; in a conversation between several models it stays out for now. Only lines the [security membrane](#the-security-membrane) passes are opened, and images never are.
+
+**Settings → Episodic memory → Grid memory**, on by default. A second switch, **…and a map of everything older beside them**, adds an overview of the whole memory by address. It's experimental and off: on its own, a map let a model invent answers from fragments, so it only ever appears beside the exchanges a message opens. `LEVIATHAN_GRID_MEANING=0` opens by words only.
+
+**Fit more of the conversation (experimental, off by default).** A third switch packs the older half of what a model reads back. The newest turns stay exact; the exchanges before them keep only the words that carry the most information *for that model* — each word's bits read once by the model itself, in the background, and kept in its `.mem`. A model's own replies are nearly free to it, so the chatter goes and the facts stay: "The doctor put 20 milligrams omeprazole stomach." On a realistic test conversation through the app's chat (Qwen 2.5 Coder 7B, 16K context), the read-back held 13 exact exchanges plus 56 packed, against 26 exact without it; of 7 facts only the packed part could reach, the model answered 5 (none without it), with no invented memories. It's measured on direct questions only, so it stays off until a longer discussion is shown to survive packing. Recurrent and compressed-attention (MLA) models read back exactly as before.
 
 ---
 
@@ -688,6 +715,19 @@ A bigger model can use a *lower* mode safely — it just under-uses the room, wh
 
 ---
 
+<a name="show-thinking"></a>
+### 🔶 Show thinking
+
+*The model's working, above its answer, never kept. New in 3.0.0.*
+
+**What it does.** Switch on **Show thinking** beside the 🧠 depth selector and the model thinks before it answers. The thinking appears above its reply as a collapsed **Thinking · N words** line: click it to read the working. A model whose own chat template has a thinking mode (Qwen3, Qwen3.5) uses that; any other model is asked to think first. The thinking has a budget (up to 600 tokens, at most half the reply), so there is always room left to answer. Where the [reasoning layer](#reasoning-layer) shapes how the model is asked to work, Show thinking lets you see the working itself.
+
+**Never saved.** The thinking lives in memory for the current session only. It is never written to the model's memory, its logs or an export, it never goes back into the conversation, and another program — or the next session — can't read it back. Your memory files keep what was said, and a model's reasoning can't be harvested out of its chats.
+
+**Off by default, and why.** On 48 word problems, Qwen3.5 0.8B answered 44 right without thinking and all 48 with it, at 3.7 times the tokens and 3 times the time; Qwen 2.5 Coder 7B got all 48 either way. One test set isn't proof, so it's your switch to throw.
+
+---
+
 <a name="forensic-grid"></a>
 ### 🔶 Forensic Grid
 
@@ -722,6 +762,25 @@ A bigger model can use a *lower* mode safely — it just under-uses the room, wh
 
 ---
 
+<a name="what-moved"></a>
+### 🔶 What Moved
+
+*Motion, told to any model in words. New in 3.0.0.*
+
+**The problem.** A text model can't see a video at all, and a vision model mostly sees one as a handful of still frames, which tells it little about what moved.
+
+**What Leviathan does instead.** In the panel beside the chat, open **🎬 What Moved** and attach a video (its first 20 seconds, read at 30 frames a second) or screenshots in order. Leviathan follows every frame and, with your next message, tells the model in plain words what moved, when, which way, how often and which way it turned. Every model can read that, text-only models included.
+
+**Measured.** Answering questions about motion from those words alone (five kinds of question, 24 clips each, four choices; in brackets, the same clips with their frames shuffled): Qwen 2.5 Coder 7B **88 %** (32 %), Noromaid 7B **79 %** (31 %); Llama 3.2 1B 20 %, too small to use them. The words for a clip come to about 140 tokens.
+
+**Your camera — off by default.** **What Moved → Watch: camera 0** or **camera 1** reads your camera every frame and, with each message, tells the model what changed since the last one: eyes shut, a wink, eyes widened, brows raised or drawn down, a mouth opening, a yawn, teeth showing, the folds beside the mouth deepening, a nod, a shake or a turn of the head, and anything moving in front of the camera. It names movements, never feelings; the model reads them for itself. In a held-out live test it read 13 of 17 face cues and 4 of 5 given looking into the camera, and it keeps up live at about 29 frames a second on a 1080p webcam. It doesn't tell talking (speech is for a microphone feature still to come), and it was tuned on one person's face and on test videos.
+
+**You see what it sees.** While the camera is on, a small window shows your own picture, mirrored like any video call, with the words the model will be told under it, so the camera is never on unseen: closing that window turns it off. Left and right in the words are your own, as in the mirror.
+
+**Private by design.** The camera opens only when you pick it, frames stay in memory for two seconds, nothing is saved or sent anywhere, and it stops when you switch it off or close Leviathan. Only the instrument's own words reach the model — colours, places, directions, times and counts — so nothing written inside a picture can carry instructions to it, and nothing goes into ANI.
+
+---
+
 <a name="recycling-cloud-answers"></a>
 ### 🔶 Recycling cloud answers
 
@@ -734,7 +793,7 @@ It is careful about what it keeps. A near-duplicate of something already there i
 <a name="episodic-memory"></a>
 ### 🔶 Episodic memory
 
-A model in Leviathan remembers your conversations — and that memory is **its own**. Each model keeps a running episodic record of what *it* discussed with you, recalled across sessions, so you can pick a thread back up weeks later and it knows what you meant. It finds past turns by the words in your question, so "what's my sister called?" finds the turn where you said "my sister's name is…"; a question that shares no word with the old turn won't find it. Measured on a 7B model: ten facts planted, then pushed out of the model's working memory by later conversation, then asked after a restart. Episodic memory brought back all ten. (The memory format Leviathan used before, the `.fqm`, brought back one on its own — the same as no memory at all, and one reason memory is kept as text now.)
+A model in Leviathan remembers your conversations — and that memory is **its own**. Each model keeps a running episodic record of what *it* discussed with you, recalled across sessions, so you can pick a thread back up weeks later and it knows what you meant. It finds past turns by the words in your question, so "what's my sister called?" finds the turn where you said "my sister's name is…"; a question that shares no word with the old turn won't find it this way (finding that by meaning is [grid memory](#grid-memory)'s job). Measured on a 7B model: ten facts planted, then pushed out of the model's working memory by later conversation, then asked after a restart. Episodic memory brought back all ten. (The memory format Leviathan used before, the `.fqm`, brought back one on its own — the same as no memory at all, and one reason memory is kept as text now.)
 
 **Per model, by design.** A model recalls only its *own* past turns — never another model's. This matters more than it sounds: pooling chat memory across models is how you end up with a model answering in a voice, and with "memories", that were never its own — a split personality that reads as hallucination. So the memory is kept strictly per model, and it never folds into ANI's shared knowledge banks either. Your episodic history steers the model that lived it, and nothing else.
 
@@ -972,6 +1031,8 @@ Licensed under **MIT License**.
 - **Huggingface:** https://huggingface.co/spaces/Omega-Dev/Leviathan
 
 All three are linked from **Settings → About** inside the app.
+
+**Bundled with thanks:** the YuNet face detector (MIT licence, by Shiqi Yu) for What Moved's camera watch, and OpenCV (Apache 2.0).
 
 <sub>Vulkan and the Vulkan logo are registered trademarks of the Khronos Group Inc.</sub>
 
